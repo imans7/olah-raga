@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Jadwal Sepeda Pagi & Latihan Otot + AI Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --slate: #475569;
+      --slate-light: #94a3b8;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--primary);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 20px 18px 22px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .gear-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .gear-tag {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Progress Box */
+    .progress-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-stats strong {
+      font-size: 0.95rem;
+      color: #38bdf8;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Sticky Filter Bar */
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(241, 245, 249, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .chip-today {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bae6fd;
+    }
+
+    /* Content Section */
+    .section {
+      display: none;
+      padding: 0 16px;
+    }
+    .section.active {
+      display: block;
+    }
+
+    /* Day Card */
+    .day-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .day-card.done {
+      border-color: #6ee7b7;
+      background: #fafffd;
+    }
+
+    .day-card.is-today {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.14);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .day-date {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .day-week {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.sesi-a { background: var(--emerald-soft); color: var(--emerald); }
+    .badge.sesi-b { background: var(--indigo-soft); color: var(--indigo); }
+    .badge.kardio { background: var(--amber-soft); color: var(--amber); }
+    .badge.rest { background: #e2e8f0; color: #334155; }
+
+    .workout-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .bike-box {
+      background: #f0f9ff;
+      border-left: 3.5px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .bike-label {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--slate);
+      margin-bottom: 12px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .info-icon {
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    .info-row strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-check {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-check.completed {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .btn-guide {
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex: 0.85;
+    }
+
+    /* Timer Widget in Gerakan Tab */
+    .timer-card {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .timer-display {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .t-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .t-btn.stop { background: #ef4444; }
+
+    /* Exercise Card */
+    .ex-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ex-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .ex-muscle {
+      font-size: 0.75rem;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    .ex-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--slate);
+      font-weight: 600;
+    }
+
+    .metric-box strong {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .ex-guide {
+      font-size: 0.81rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.55;
+    }
+
+    /* Progress Log Card */
+    .note-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.78rem;
+      padding: 11px 13px;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+
+    .log-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .log-date {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .diff-pill {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--slate);
+    }
+    .diff-pill.loss { background: var(--emerald-soft); color: var(--emerald); }
+    .diff-pill.gain { background: var(--amber-soft); color: var(--amber); }
+
+    /* AI Coach Tab Styles */
+    .ai-date-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin: 14px 0 12px;
+      border: 1.5px solid #bae6fd;
+      box-shadow: var(--shadow);
+    }
+
+    .ai-date-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .ai-date-desc {
+      font-size: 0.75rem;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    .date-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .date-row input[type="date"] {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .btn-ai-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ai-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .quick-prompts::-webkit-scrollbar { display: none; }
+
+    .q-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px;
+      min-height: 290px;
+      max-height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: #f1f5f9;
+      color: var(--primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-updated-tag {
+      display: block;
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    .chat-input-bar input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .reset-btn {
+      width: 100%;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .disclaimer {
+      font-size: 0.7rem;
+      color: var(--slate-light);
+      text-align: center;
+      padding: 10px 16px 20px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-item {
+      border: none;
+      background: none;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      color: var(--slate-light);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: color 0.2s;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1>Jadwal Sepeda Pagi & Latihan Otot</h1>
+          <div class="header-sub" id="headerSubtitle">Program 4 Minggu Pemula • Mulai 12 Des 2026</div>
+        </div>
+      </div>
+      <div class="gear-tags">
+        <span class="gear-tag">🚲 Sepeda Pagi</span>
+        <span class="gear-tag">💪 Tanpa Alat Gym</span>
+        <span class="gear-tag">⌚ Huawei Band 11 Pro</span>
+        <span class="gear-tag">🤖 AI Coach</span>
+      </div>
+      <div class="progress-card">
+        <div class="progress-stats">
+          <span>Progres Selesai: <strong id="doneCount">0 / 28 Hari</strong></span>
+          <span>Konsistensi: <strong id="donePercent">0%</strong></span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: JADWAL 4 MINGGU -->
+    <div id="tab-jadwal" class="section active">
+      <div class="filter-bar">
+        <button class="chip chip-today" onclick="jumpToToday()">📍 Hari Ini</button>
+        <button class="chip active" data-week="all" onclick="filterWeek('all', this)">Semua</button>
+        <button class="chip" data-week="1" onclick="filterWeek('1', this)">Minggu 1</button>
+        <button class="chip" data-week="2" onclick="filterWeek('2', this)">Minggu 2</button>
+        <button class="chip" data-week="3" onclick="filterWeek('3', this)">Minggu 3</button>
+        <button class="chip" data-week="4" onclick="filterWeek('4', this)">Minggu 4</button>
+      </div>
+      <div id="jadwalList"></div>
+    </div>
+
+    <!-- TAB 2: PANDUAN GERAKAN -->
+    <div id="tab-gerakan" class="section">
+      <div class="timer-card">
+        <div>
+          <div class="timer-label" id="timerStatus">Timer Istirahat Antar Ronde</div>
+          <div class="timer-display" id="timerDisplay">01:00</div>
+        </div>
+        <div class="timer-btns">
+          <button class="t-btn" onclick="startTimer(60)">60 dtk</button>
+          <button class="t-btn" onclick="startTimer(90)">90 dtk</button>
+          <button class="t-btn stop" onclick="stopTimer()">Reset</button>
+        </div>
+      </div>
+
+      <div class="note-banner" style="margin-top: 0;">
+        <strong>Aturan Pemula:</strong> Pemanasan ringan 5 menit sebelum mulai, istirahat 60–90 detik tiap selesai 1 ronde, dan peregangan 3–5 menit setelah selesai.
+      </div>
+
+      <div class="filter-bar" style="padding-left: 0; padding-right: 0; position: static;">
+        <button class="chip active" data-sesi="all" onclick="filterSesi('all', this)">Semua Gerakan</button>
+        <button class="chip" data-sesi="Sesi A" onclick="filterSesi('Sesi A', this)">Sesi A (Kaki & Perut)</button>
+        <button class="chip" data-sesi="Sesi B" onclick="filterSesi('Sesi B', this)">Sesi B (Dada & Punggung)</button>
+      </div>
+
+      <div id="gerakanList"></div>
+    </div>
+
+    <!-- TAB 3: LOG PROGRES -->
+    <div id="tab-progres" class="section">
+      <div class="note-banner">
+        <strong>Tips Timbang:</strong> Timbang berat badan setiap <strong>Sabtu pagi</strong> setelah buang air, sebelum makan, minum, atau bersepeda. Data otomatis tersimpan di HP ini.
+      </div>
+      <div id="progresList"></div>
+      <button class="reset-btn" onclick="resetAllData()">Reset Semua Data, Jadwal Custom & Chat</button>
+    </div>
+
+    <!-- TAB 4: AI COACH -->
+    <div id="tab-ai" class="section">
+      <div class="ai-date-card">
+        <div class="ai-date-title">📅 Custom Tanggal Mulai Otomatis</div>
+        <div class="ai-date-desc">Pilih tanggal mulai baru, AI akan menghitung ulang seluruh tanggal, nama hari, dan log mingguan secara otomatis.</div>
+        <div class="date-row">
+          <input type="date" id="customStartInput" />
+          <button class="btn-ai-primary" id="btnGenerateDate" onclick="generateFromCustomDate()">Buat Jadwal</button>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="q-chip" onclick="sendQuickPrompt('Mulai besok, tapi hari Minggu jadikan istirahat total')">🗓️ Mulai besok & Minggu libur</button>
+        <button class="q-chip" onclick="sendQuickPrompt('Hari ini hujan, ganti sepeda pagi hari ini dengan kardio di dalam rumah')">🌧️ Hujan, ganti kardio indoor</button>
+        <button class="q-chip" onclick="sendQuickPrompt('Kapan waktu paling pas minum susu protein Alamon GO?')">🥤 Waktu minum Alamon GO</button>
+      </div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Minta AI ubah jadwal atau tanya tips..."
+          onkeydown="if(event.key==='Enter') sendChatMessage()" />
+        <button class="btn-ai-primary" id="btnSendChat" onclick="sendChatMessage()">Kirim</button>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Catatan ini hanya untuk panduan olahraga mandiri. Konsultasikan dengan tenaga medis jika mengalami nyeri atau keluhan kesehatan.
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('jadwal', this)">
+        <span class="nav-icon">📅</span>
+        <span>Jadwal</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('gerakan', this)">
+        <span class="nav-icon">🏋️</span>
+        <span>Gerakan</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('progres', this)">
+        <span class="nav-icon">📈</span>
+        <span>Progres</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('ai', this)">
+        <span class="nav-icon">🤖</span>
+        <span>AI Coach</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const DEFAULT_JADWAL_DATA = [{"id": 1, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-12", "tanggal": "12 Des 2026", "hari": "Sabtu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Minggu 1 (Adaptasi): Pelajari gerakan pelan-pelan, catat jumlah hitungan awal. Capek skala 7-8 dari 10 (masih bisa bicara sepatah-dua kata)."}, {"id": 2, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-13", "tanggal": "13 Des 2026", "hari": "Minggu", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Tidak wajib (cukup protein dari lauk makan sehari-hari)", "tips": "Gowes santai sampai sedang 30-40 menit di pagi hari, jaga napas tetap stabil dan nyaman."}, {"id": 3, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-14", "tanggal": "14 Des 2026", "hari": "Senin", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Turunkan badan pelan-pelan (hitungan 2-3 detik), jangan terburu-buru. Capek skala 7-8 dari 10."}, {"id": 4, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-15", "tanggal": "15 Des 2026", "hari": "Selasa", "fokus": "Istirahat Latihan Otot (Pemulihan)", "tipe": "rest", "badge": "Pemulihan", "bandMode": "Outdoor Cycle (gowes santai) & Pantau Tidur", "sepeda": "Sepeda santai pagi 15-20 mnt (gowes pelan, jangan ngos-ngosan)", "susu": "Tidak wajib (utamakan telur, ayam, ikan, tahu, atau tempe)", "tips": "Otot butuh istirahat agar tumbuh & pulih. Gowes santai saja pagi hari, usahakan tidur 7-9 jam."}, {"id": 5, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-16", "tanggal": "16 Des 2026", "hari": "Rabu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Sabtu kemarin."}, {"id": 6, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-17", "tanggal": "17 Des 2026", "hari": "Kamis", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Opsional (boleh diminum sore hari sebagai pengganti camilan manis)", "tips": "Gowes pagi 30-40 menit kecepatan sedang. Jangan lupa minum air putih yang cukup."}, {"id": 7, "minggu": "Minggu 1", "mingguNum": 1, "isoDate": "2026-12-18", "tanggal": "18 Des 2026", "hari": "Jumat", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Senin kemarin."}, {"id": 8, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-19", "tanggal": "19 Des 2026", "hari": "Sabtu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Minggu 2 (Tambah Hitungan): Naikkan jumlah hitungan ke angka maksimal di panduan. Jaga gerakan tetap rapi, capek skala 7-8."}, {"id": 9, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-20", "tanggal": "20 Des 2026", "hari": "Minggu", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Tidak wajib (cukup protein dari lauk makan sehari-hari)", "tips": "Gowes santai sampai sedang 30-40 menit di pagi hari, jaga napas tetap stabil dan nyaman."}, {"id": 10, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-21", "tanggal": "21 Des 2026", "hari": "Senin", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Turunkan badan pelan-pelan (hitungan 2-3 detik), jangan terburu-buru. Capek skala 7-8 dari 10."}, {"id": 11, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-22", "tanggal": "22 Des 2026", "hari": "Selasa", "fokus": "Istirahat Latihan Otot (Pemulihan)", "tipe": "rest", "badge": "Pemulihan", "bandMode": "Outdoor Cycle (gowes santai) & Pantau Tidur", "sepeda": "Sepeda santai pagi 15-20 mnt (gowes pelan, jangan ngos-ngosan)", "susu": "Tidak wajib (utamakan telur, ayam, ikan, tahu, atau tempe)", "tips": "Otot butuh istirahat agar tumbuh & pulih. Gowes santai saja pagi hari, usahakan tidur 7-9 jam."}, {"id": 12, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-23", "tanggal": "23 Des 2026", "hari": "Rabu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Sabtu kemarin."}, {"id": 13, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-24", "tanggal": "24 Des 2026", "hari": "Kamis", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Opsional (boleh diminum sore hari sebagai pengganti camilan manis)", "tips": "Gowes pagi 30-40 menit kecepatan sedang. Jangan lupa minum air putih yang cukup."}, {"id": 14, "minggu": "Minggu 2", "mingguNum": 2, "isoDate": "2026-12-25", "tanggal": "25 Des 2026", "hari": "Jumat", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Senin kemarin."}, {"id": 15, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-26", "tanggal": "26 Des 2026", "hari": "Sabtu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Minggu 3 (Perlambat Gerakan): Turunkan badan lebih pelan (hitungan 3 detik) biar otot lebih terasa. Capek skala 7-8."}, {"id": 16, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-27", "tanggal": "27 Des 2026", "hari": "Minggu", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Tidak wajib (cukup protein dari lauk makan sehari-hari)", "tips": "Gowes santai sampai sedang 30-40 menit di pagi hari, jaga napas tetap stabil dan nyaman."}, {"id": 17, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-28", "tanggal": "28 Des 2026", "hari": "Senin", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Turunkan badan pelan-pelan (hitungan 2-3 detik), jangan terburu-buru. Capek skala 7-8 dari 10."}, {"id": 18, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-29", "tanggal": "29 Des 2026", "hari": "Selasa", "fokus": "Istirahat Latihan Otot (Pemulihan)", "tipe": "rest", "badge": "Pemulihan", "bandMode": "Outdoor Cycle (gowes santai) & Pantau Tidur", "sepeda": "Sepeda santai pagi 15-20 mnt (gowes pelan, jangan ngos-ngosan)", "susu": "Tidak wajib (utamakan telur, ayam, ikan, tahu, atau tempe)", "tips": "Otot butuh istirahat agar tumbuh & pulih. Gowes santai saja pagi hari, usahakan tidur 7-9 jam."}, {"id": 19, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-30", "tanggal": "30 Des 2026", "hari": "Rabu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Sabtu kemarin."}, {"id": 20, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2026-12-31", "tanggal": "31 Des 2026", "hari": "Kamis", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Opsional (boleh diminum sore hari sebagai pengganti camilan manis)", "tips": "Gowes pagi 30-40 menit kecepatan sedang. Jangan lupa minum air putih yang cukup."}, {"id": 21, "minggu": "Minggu 3", "mingguNum": 3, "isoDate": "2027-01-01", "tanggal": "1 Jan 2027", "hari": "Jumat", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Senin kemarin."}, {"id": 22, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-02", "tanggal": "2 Jan 2027", "hari": "Sabtu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Minggu 4 (Evaluasi Akhir): Pertahankan jumlah hitungan & ukur ulang lingkar pinggang pagi ini. Capek skala 7-8."}, {"id": 23, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-03", "tanggal": "3 Jan 2027", "hari": "Minggu", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Tidak wajib (cukup protein dari lauk makan sehari-hari)", "tips": "Gowes santai sampai sedang 30-40 menit di pagi hari, jaga napas tetap stabil dan nyaman."}, {"id": 24, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-04", "tanggal": "4 Jan 2027", "hari": "Senin", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Turunkan badan pelan-pelan (hitungan 2-3 detik), jangan terburu-buru. Capek skala 7-8 dari 10."}, {"id": 25, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-05", "tanggal": "5 Jan 2027", "hari": "Selasa", "fokus": "Istirahat Latihan Otot (Pemulihan)", "tipe": "rest", "badge": "Pemulihan", "bandMode": "Outdoor Cycle (gowes santai) & Pantau Tidur", "sepeda": "Sepeda santai pagi 15-20 mnt (gowes pelan, jangan ngos-ngosan)", "susu": "Tidak wajib (utamakan telur, ayam, ikan, tahu, atau tempe)", "tips": "Otot butuh istirahat agar tumbuh & pulih. Gowes santai saja pagi hari, usahakan tidur 7-9 jam."}, {"id": 26, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-06", "tanggal": "6 Jan 2027", "hari": "Rabu", "fokus": "Sesi A: Latihan Otot Kaki, Bokong & Perut", "tipe": "sesi-a", "badge": "Sesi A • Otot Bawah", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Sabtu kemarin."}, {"id": 27, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-07", "tanggal": "7 Jan 2027", "hari": "Kamis", "fokus": "Fokus Sepeda Pagi (Kardio Bakar Lemak)", "tipe": "kardio", "badge": "Kardio Sepeda", "bandMode": "Outdoor Cycle (Bersepeda Luar Ruangan)", "sepeda": "Sepeda pagi 30-40 mnt (kecepatan sedang, napas teratur)", "susu": "Opsional (boleh diminum sore hari sebagai pengganti camilan manis)", "tips": "Gowes pagi 30-40 menit kecepatan sedang. Jangan lupa minum air putih yang cukup."}, {"id": 28, "minggu": "Minggu 4", "mingguNum": 4, "isoDate": "2027-01-08", "tanggal": "8 Jan 2027", "hari": "Jumat", "fokus": "Sesi B: Latihan Otot Dada, Punggung & Lengan", "tipe": "sesi-b", "badge": "Sesi B • Otot Atas", "bandMode": "Outdoor Cycle (pagi) + Strength (latihan otot)", "sepeda": "Sepeda pagi 20-30 mnt (pemanasan & bakar lemak)", "susu": "Minum 1 takar (seduh air biasa) setelah latihan otot", "tips": "Coba tambah 1-2 hitungan lebih banyak dibanding hari Senin kemarin."}];
+    const GERAKAN_DATA = [{"sesi": "Sesi A", "nama": "Squat (Jongkok Berdiri)", "otot": "Paha depan & bokong", "set": 3, "reps": "10 - 15 kali", "istirahat": "60-90 dtk", "panduan": "Buka kaki selebar bahu, dorong bokong ke belakang seperti mau duduk di kursi, punggung tetap tegak. Jika sudah enteng 15x, turunkan badan pelan-pelan dalam 3 detik."}, {"sesi": "Sesi A", "nama": "Langkah Mundur (Reverse Lunge)", "otot": "Paha depan, paha belakang & bokong", "set": 3, "reps": "8 - 12 kali / kaki", "istirahat": "60-90 dtk", "panduan": "Dari posisi berdiri tegak, langkahkan satu kaki ke belakang lalu tekuk kedua lutut perlahan hingga hampir menyentuh lantai. Berdiri lagi dan ganti kaki."}, {"sesi": "Sesi A", "nama": "Angkat Pinggul (Glute Bridge)", "otot": "Bokong & paha belakang", "set": 3, "reps": "12 - 15 kali", "istirahat": "60 dtk", "panduan": "Tidur telentang dengan lutut ditekuk dan telapak kaki menapak lantai. Angkat pinggul ke atas sambil kencangkan bokong selama 1-2 detik, lalu turunkan pelan."}, {"sesi": "Sesi A", "nama": "Tahan Posisi Papan (Plank)", "otot": "Otot perut & bahu", "set": 3, "reps": "20 - 45 detik", "istirahat": "60 dtk", "panduan": "Tengkurap lalu topang badan dengan siku dan ujung jari kaki. Jaga badan lurus seperti papan (pinggul jangan turun atau terlalu naik). Tambah 5 detik tiap minggu."}, {"sesi": "Sesi B", "nama": "Push-Up (Tumpuan Meja / Lantai)", "otot": "Dada, bahu depan & lengan belakang", "set": 3, "reps": "8 - 15 kali", "istirahat": "60-90 dtk", "panduan": "Badan lurus dari kepala sampai tumit, tekuk siku mengarah agak ke belakang (jangan melebar ke samping). Pemula bisa mulai bertumpu di meja/kursi kokoh dulu sebelum di lantai."}, {"sesi": "Sesi B", "nama": "Angkat Dada Tengkurap (Superman)", "otot": "Punggung atas & punggung bawah", "set": 3, "reps": "10 - 12 kali", "istirahat": "60 dtk", "panduan": "Tidur tengkurap di lantai dengan tangan lurus ke depan atau menekuk membentuk huruf W. Angkat dada dan lengan sedikit dari lantai memakai otot punggung, tahan 1-2 detik."}, {"sesi": "Sesi B", "nama": "Push-Up Huruf V / Dip Kursi", "otot": "Bahu & lengan belakang (trisep)", "set": 3, "reps": "6 - 12 kali", "istirahat": "60-90 dtk", "panduan": "Pilih salah satu: (1) Push-Up V: angkat bokong tinggi membentuk huruf V terbalik, tekuk siku turunkan kepala pelan. (2) Dip Kursi: duduk di pinggir kursi, pegang tepian kursi, turunkan bokong pelan di depan kursi lalu dorong naik."}, {"sesi": "Sesi B", "nama": "Merangkak Rentang Tangan-Kaki (Bird-Dog)", "otot": "Otot perut & keseimbangan punggung", "set": 3, "reps": "8 - 10 kali / sisi", "istirahat": "60 dtk", "panduan": "Posisi merangkak (tangan dan lutut di lantai). Luruskan tangan kanan ke depan dan kaki kiri ke belakang secara bersamaan pelan-pelan, tahan 1 detik, lalu ganti sisi."}];
+    const DEFAULT_LOG_DATA = [{"id": "log_0", "waktu": "Hari Pertama (Mulai)", "tanggal": "12 Des 2026"}, {"id": "log_1", "waktu": "Akhir Minggu 1", "tanggal": "19 Des 2026"}, {"id": "log_2", "waktu": "Akhir Minggu 2", "tanggal": "26 Des 2026"}, {"id": "log_3", "waktu": "Akhir Minggu 3", "tanggal": "2 Jan 2027"}, {"id": "log_4", "waktu": "Akhir Minggu 4", "tanggal": "9 Jan 2027"}];
+
+    const STORAGE_KEY_DONE = 'workout_done_v1';
+    const STORAGE_KEY_LOGS = 'workout_logs_v1';
+    const STORAGE_KEY_CUSTOM_JADWAL = 'workout_custom_jadwal_v1';
+    const STORAGE_KEY_CUSTOM_LOG_DATES = 'workout_custom_log_dates_v1';
+    const STORAGE_KEY_START_LABEL = 'workout_start_label_v1';
+    const STORAGE_KEY_CHAT = 'workout_chat_v1';
+
+    let JADWAL_DATA = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_JADWAL) || 'null') || DEFAULT_JADWAL_DATA;
+    let LOG_DATA = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_LOG_DATES) || 'null') || DEFAULT_LOG_DATA;
+    let startLabel = localStorage.getItem(STORAGE_KEY_START_LABEL) || '12 Des 2026';
+
+    let doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY_DONE) || '{}');
+    let logsMap = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS) || '{}');
+    let chatHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT) || 'null') || [
+      {
+        role: 'ai',
+        text: 'Halo! Saya AI Coach Anda. Pilih tanggal mulai di kotak atas atau ketik permintaan Anda (misalnya: "Ubah tanggal mulai ke 20 Desember 2026" atau "Hari Kamis ganti istirahat"), dan saya akan otomatis memperbarui jadwal 4 minggu Anda!',
+        updated: false
+      }
+    ];
+
+    let currentWeekFilter = 'all';
+    let currentSesiFilter = 'all';
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function updateHeaderProgress() {
+      const total = JADWAL_DATA.length;
+      const completed = JADWAL_DATA.filter(item => doneMap[item.id]).length;
+      const pct = Math.round((completed / total) * 100);
+      document.getElementById('doneCount').textContent = `${completed} / ${total} Hari`;
+      document.getElementById('donePercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('headerSubtitle').textContent = `Program 4 Minggu Pemula • Mulai ${startLabel}`;
+    }
+
+    function toggleDone(id) {
+      doneMap[id] = !doneMap[id];
+      localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap));
+      renderJadwal();
+      updateHeaderProgress();
+    }
+
+    function filterWeek(week, btnEl) {
+      currentWeekFilter = week;
+      document.querySelectorAll('#tab-jadwal .chip[data-week]').forEach(c => c.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderJadwal();
+    }
+
+    function jumpToToday() {
+      filterWeek('all', document.querySelector('#tab-jadwal .chip[data-week="all"]'));
+      const todayISO = getTodayISO();
+      let targetEl = document.getElementById('day-' + todayISO);
+      if (!targetEl && JADWAL_DATA.length > 0) {
+        targetEl = document.getElementById('day-' + JADWAL_DATA[0].isoDate);
+      }
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function openSesiGuide(sesiName) {
+      const navGerakan = document.querySelectorAll('.nav-item')[1];
+      switchTab('gerakan', navGerakan);
+      const chip = document.querySelector(`#tab-gerakan .chip[data-sesi="${sesiName}"]`);
+      filterSesi(sesiName, chip);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderJadwal() {
+      const container = document.getElementById('jadwalList');
+      const todayISO = getTodayISO();
+      const filtered = currentWeekFilter === 'all'
+        ? JADWAL_DATA
+        : JADWAL_DATA.filter(d => String(d.mingguNum) === currentWeekFilter);
+
+      container.innerHTML = filtered.map(item => {
+        const isDone = !!doneMap[item.id];
+        const isToday = item.isoDate === todayISO;
+        const hasGuide = item.tipe === 'sesi-a' || item.tipe === 'sesi-b';
+        const targetSesi = item.tipe === 'sesi-a' ? 'Sesi A' : 'Sesi B';
+
+        return `
+          <div id="day-${item.isoDate}" class="day-card ${isDone ? 'done' : ''} ${isToday ? 'is-today' : ''}">
+            <div class="card-top">
+              <div>
+                <div class="day-date">${item.hari}, ${item.tanggal} ${isToday ? '• HARI INI' : ''}</div>
+                <div class="day-week">${item.minggu} • Hari ke-${item.id}</div>
+              </div>
+              <span class="badge ${item.tipe}">${item.badge}</span>
+            </div>
+
+            <div class="workout-title">${item.fokus}</div>
+
+            <div class="bike-box">
+              <span class="bike-label">🚲 Rutinitas Sepeda Pagi (Wajib)</span>
+              ${item.sepeda}
+            </div>
+
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-icon">⌚</span>
+                <div><strong>Huawei Band 11 Pro:</strong> ${item.bandMode}</div>
+              </div>
+              <div class="info-row">
+                <span class="info-icon">🥤</span>
+                <div><strong>Alamon GO:</strong> ${item.susu}</div>
+              </div>
+              <div class="info-row">
+                <span class="info-icon">💡</span>
+                <div><strong>Tips Pemula:</strong> ${item.tips}</div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-check ${isDone ? 'completed' : ''}" onclick="toggleDone(${item.id})">
+                ${isDone ? '✓ Sudah Selesai' : '○ Tandai Selesai'}
+              </button>
+              ${hasGuide ? `<button class="btn btn-guide" onclick="openSesiGuide('${targetSesi}')">Lihat Gerakan</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterSesi(sesi, btnEl) {
+      currentSesiFilter = sesi;
+      document.querySelectorAll('#tab-gerakan .chip').forEach(c => c.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderGerakan();
+    }
+
+    function renderGerakan() {
+      const container = document.getElementById('gerakanList');
+      const filtered = currentSesiFilter === 'all'
+        ? GERAKAN_DATA
+        : GERAKAN_DATA.filter(g => g.sesi === currentSesiFilter);
+
+      container.innerHTML = filtered.map(g => {
+        const badgeClass = g.sesi === 'Sesi A' ? 'sesi-a' : 'sesi-b';
+        return `
+          <div class="ex-card">
+            <div class="ex-header">
+              <div class="ex-title">${g.nama}</div>
+              <span class="badge ${badgeClass}">${g.sesi}</span>
+            </div>
+            <div class="ex-muscle">🎯 Otot dilatih: <strong>${g.otot}</strong></div>
+            <div class="ex-metrics">
+              <div class="metric-box">
+                <span>Ronde (Set)</span>
+                <strong>${g.set} Ronde</strong>
+              </div>
+              <div class="metric-box">
+                <span>Target</span>
+                <strong>${g.reps}</strong>
+              </div>
+              <div class="metric-box">
+                <span>Istirahat</span>
+                <strong>${g.istirahat}</strong>
+              </div>
+            </div>
+            <div class="ex-guide">${g.panduan}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleLogChange(id, field, value) {
+      if (!logsMap[id]) logsMap[id] = {};
+      logsMap[id][field] = value;
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logsMap));
+      if (field === 'bb') {
+        renderProgres();
+      }
+    }
+
+    function renderProgres() {
+      const container = document.getElementById('progresList');
+      const startBB = parseFloat(logsMap['log_0']?.bb);
+
+      container.innerHTML = LOG_DATA.map((item, index) => {
+        const saved = logsMap[item.id] || {};
+        const currentBB = parseFloat(saved.bb);
+        let diffHtml = '';
+
+        if (index === 0) {
+          diffHtml = `<span class="diff-pill">Patokan Berat Awal</span>`;
+        } else if (!isNaN(startBB) && !isNaN(currentBB)) {
+          const diff = (currentBB - startBB).toFixed(1);
+          if (diff < 0) {
+            diffHtml = `<span class="diff-pill loss">Perubahan: ${diff} kg (Turun)</span>`;
+          } else if (diff > 0) {
+            diffHtml = `<span class="diff-pill gain">Perubahan: +${diff} kg</span>`;
+          } else {
+            diffHtml = `<span class="diff-pill">Perubahan: 0.0 kg</span>`;
+          }
+        } else {
+          diffHtml = `<span class="diff-pill">Isi berat awal & minggu ini untuk hitung selisih</span>`;
+        }
+
+        return `
+          <div class="log-card">
+            <div class="log-header">
+              <div class="log-title">${item.waktu}</div>
+              <span class="log-date">${item.tanggal}</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Berat Badan (kg)</label>
+                <input type="number" step="0.1" placeholder="Contoh: 75.5" value="${saved.bb || ''}"
+                  onchange="handleLogChange('${item.id}', 'bb', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>Lingkar Pinggang (cm)</label>
+                <input type="number" step="0.5" placeholder="Contoh: 88" value="${saved.pinggang || ''}"
+                  onchange="handleLogChange('${item.id}', 'pinggang', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>Total Sepeda / Minggu</label>
+                <input type="number" placeholder="Target: 7 kali" value="${saved.sepeda || ''}"
+                  onchange="handleLogChange('${item.id}', 'sepeda', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>Rata-rata Tidur (Jam)</label>
+                <input type="number" step="0.5" placeholder="Contoh: 7.5" value="${saved.tidur || ''}"
+                  onchange="handleLogChange('${item.id}', 'tidur', this.value)" />
+              </div>
+              <div class="form-group full">
+                <label>Catatan Makan, Susu Protein & Kondisi Badan</label>
+                <textarea rows="2" placeholder="Tulis porsi makan, minum Alamon GO, atau rasa badan..."
+                  onchange="handleLogChange('${item.id}', 'catatan', this.value)">${saved.catatan || ''}</textarea>
+              </div>
+            </div>
+            ${diffHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* AI Coach Chat Logic */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatBox');
+      box.innerHTML = chatHistory.map(m => {
+        const updatedBadge = m.updated
+          ? `<span class="msg-updated-tag" onclick="switchTab('jadwal', document.querySelectorAll('.nav-item')[0])">✓ Jadwal 4 Minggu Berhasil Diperbarui! Klik untuk Lihat →</span>`
+          : '';
+        return `
+          <div class="msg ${m.role}">
+            ${escapeHtml(m.text).replace(/\n/g, '<br>')}
+            ${updatedBadge}
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateFromCustomDate() {
+      const dateVal = document.getElementById('customStartInput').value;
+      if (!dateVal) {
+        alert('Silakan pilih tanggal mulai terlebih dahulu.');
+        return;
+      }
+      const prompt = `Buatkan jadwal latihan 4 minggu (28 hari) yang baru mulai tanggal ${dateVal}. Sesuaikan seluruh tanggal kalender, nama hari, dan tanggal check-in mingguan secara akurat mulai tanggal tersebut.`;
+      callAiBackend(prompt);
+    }
+
+    function sendQuickPrompt(text) {
+      callAiBackend(text);
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      callAiBackend(text);
+    }
+
+    async function callAiBackend(userMessage) {
+      const btnSend = document.getElementById('btnSendChat');
+      const btnDate = document.getElementById('btnGenerateDate');
+      btnSend.disabled = true;
+      btnDate.disabled = true;
+
+      chatHistory.push({ role: 'user', text: userMessage, updated: false });
+      chatHistory.push({ role: 'ai', text: '⏳ Sedang menyusun jawaban & menghitung tanggal jadwal...', updated: false });
+      renderChat();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: userMessage,
+            todayISO: getTodayISO(),
+            currentSchedule: JADWAL_DATA
+          })
+        });
+
+        const data = await res.json();
+        chatHistory.pop(); // remove loading bubble
+
+        if (!res.ok) {
+          chatHistory.push({
+            role: 'ai',
+            text: '⚠️ ' + (data.error || 'Gagal terhubung ke AI Coach. Pastikan GEMINI_API_KEY sudah dipasang di Vercel.'),
+            updated: false
+          });
+        } else {
+          let isUpdated = false;
+          if (data.shouldUpdate && Array.isArray(data.jadwal) && data.jadwal.length === 28) {
+            JADWAL_DATA = data.jadwal;
+            localStorage.setItem(STORAGE_KEY_CUSTOM_JADWAL, JSON.stringify(JADWAL_DATA));
+
+            if (Array.isArray(data.logs) && data.logs.length === 5) {
+              LOG_DATA = data.logs;
+              localStorage.setItem(STORAGE_KEY_CUSTOM_LOG_DATES, JSON.stringify(LOG_DATA));
+            }
+
+            if (data.startDateLabel) {
+              startLabel = data.startDateLabel;
+              localStorage.setItem(STORAGE_KEY_START_LABEL, startLabel);
+            } else if (JADWAL_DATA[0]?.tanggal) {
+              startLabel = JADWAL_DATA[0].tanggal;
+              localStorage.setItem(STORAGE_KEY_START_LABEL, startLabel);
+            }
+
+            doneMap = {};
+            localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneMap));
+
+            renderJadwal();
+            renderProgres();
+            updateHeaderProgress();
+            isUpdated = true;
+          }
+
+          chatHistory.push({
+            role: 'ai',
+            text: data.reply || 'Jadwal sudah diperbarui!',
+            updated: isUpdated
+          });
+        }
+      } catch (err) {
+        chatHistory.pop();
+        chatHistory.push({
+          role: 'ai',
+          text: '⚠️ Koneksi gagal. Jika dibuka langsung dari file lokal (file://), deploy dulu ke Vercel agar fitur /api/chat aktif.',
+          updated: false
+        });
+      } finally {
+        localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(chatHistory));
+        renderChat();
+        btnSend.disabled = false;
+        btnDate.disabled = false;
+      }
+    }
+
+    function switchTab(tabName, navBtn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (navBtn) navBtn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAllData() {
+      if (confirm('Yakin ingin menghapus semua centang selesai, catatan progres, jadwal custom AI, dan riwayat chat?')) {
+        doneMap = {};
+        logsMap = {};
+        JADWAL_DATA = DEFAULT_JADWAL_DATA;
+        LOG_DATA = DEFAULT_LOG_DATA;
+        startLabel = '12 Des 2026';
+        localStorage.removeItem(STORAGE_KEY_DONE);
+        localStorage.removeItem(STORAGE_KEY_LOGS);
+        localStorage.removeItem(STORAGE_KEY_CUSTOM_JADWAL);
+        localStorage.removeItem(STORAGE_KEY_CUSTOM_LOG_DATES);
+        localStorage.removeItem(STORAGE_KEY_START_LABEL);
+        localStorage.removeItem(STORAGE_KEY_CHAT);
+        chatHistory = [{
+          role: 'ai',
+          text: 'Data berhasil direset ke jadwal awal (12 Des 2026). Silakan pilih tanggal baru atau chat kapan saja!',
+          updated: false
+        }];
+        renderJadwal();
+        renderProgres();
+        renderChat();
+        updateHeaderProgress();
+      }
+    }
+
+    // Simple Rest Timer with Beep
+    let timerInterval = null;
+    let remainingSeconds = 60;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.6);
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      remainingSeconds = seconds;
+      document.getElementById('timerStatus').textContent = 'Sedang Istirahat...';
+      document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('timerDisplay').textContent = '00:00';
+          document.getElementById('timerStatus').textContent = 'Waktu Istirahat Habis! Lanjut Ronde';
+          playBeep();
+        } else {
+          document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      remainingSeconds = 60;
+      document.getElementById('timerDisplay').textContent = '01:00';
+      document.getElementById('timerStatus').textContent = 'Timer Istirahat Antar Ronde';
+    }
+
+    // Init
+    document.getElementById('customStartInput').value = getTodayISO();
+    updateHeaderProgress();
+    renderJadwal();
+    renderGerakan();
+    renderProgres();
+    renderChat();
+  </script>
+</body>
+</html>
